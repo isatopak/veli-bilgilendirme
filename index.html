@@ -2,191 +2,574 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#1C1C1E">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080B14">
     <title>Veli Bilgilendirme Sistemi</title>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
     <style>
-        :root { 
-            --surface: rgba(28, 28, 30, 0.45); 
-            --surface-variant: rgba(44, 44, 46, 0.55); 
-            --primary: #0A84FF; 
-            --on-primary: #FFFFFF; 
-            --success: #30D158; 
-            --danger: #FF453A; 
-            --warning: #FF9F0A; 
-            --info: #5E5CE6; 
-            --text-main: #FFFFFF; 
-            --text-muted: rgba(235, 235, 245, 0.7); 
+        :root {
+            --bg-main: #080B14;
+            --surface: rgba(24, 30, 48, 0.74);
+            --surface-solid: #141B2D;
+            --surface-variant: rgba(34, 42, 66, 0.8);
+            --border-glass: rgba(255, 255, 255, 0.14);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --primary: #0A84FF;
+            --on-primary: #FFFFFF;
+            --success: #30D158;
+            --danger: #FF453A;
+            --warning: #FF9F0A;
+            --info: #5E5CE6;
+            --text-main: #F8FAFC;
+            --text-muted: rgba(226, 232, 240, 0.72);
 
-            --ios-orange-gradient: linear-gradient(135deg, #FF9F0A, #FF375F);
-            --ios-green-gradient: linear-gradient(135deg, #30D158, #32ADE6);
-            --ios-blue-gradient: linear-gradient(135deg, #0A84FF, #5E5CE6);
-            --ios-dark-gradient: linear-gradient(135deg, #2C2C2E, #1C1C1E);
+            --grad-primary: linear-gradient(135deg, #0A84FF, #5E5CE6);
+            --grad-success: linear-gradient(135deg, #30D158, #32ADE6);
+            --grad-warning: linear-gradient(135deg, #FFD60A, #FF9F0A);
+            --grad-danger: linear-gradient(135deg, #FF453A, #FF375F);
+            --grad-announce: linear-gradient(135deg, rgba(94, 92, 230, 0.82), rgba(10, 132, 255, 0.82));
         }
 
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        html { background-color: #1e1e24; height: 100%; overscroll-behavior-y: none; }
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        body { 
-            margin: 0; 
-            background: linear-gradient(-45deg, #2b2b36, #1e1e24, #2d232e, #1f2228); 
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
+        html {
+            background-color: var(--bg-main);
+            min-height: 100%;
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            margin: 0 auto;
+            background: radial-gradient(circle at 12% 8%, rgba(10, 132, 255, 0.16), transparent 42%),
+                        radial-gradient(circle at 88% 92%, rgba(94, 92, 230, 0.16), transparent 46%),
+                        var(--bg-main);
             background-attachment: fixed;
-            color: var(--text-main); 
-            max-width: 500px; 
-            margin: 0 auto; 
-            min-height: 100vh; 
-            position: relative; 
-            overscroll-behavior-y: none; 
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* İKİYE BÖLÜNEN ÜST BİLDİRİM KUTULARI */
-        .top-split-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        
-        .split-card {
-            background: var(--surface);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 20px;
-            padding: 16px;
-            text-align: center;
-            cursor: pointer;
+            color: var(--text-main);
+            max-width: 540px;
+            min-height: 100vh;
             position: relative;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-            transition: transform 0.1s;
-        }
-        .split-card:active { transform: scale(0.96); }
-
-        @keyframes pulse-box { 0% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.7); } 70% { box-shadow: 0 0 0 12px rgba(255, 69, 58, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0); } }
-        .split-card.has-alert {
-            animation: pulse-box 2s infinite;
-            border-color: var(--danger) !important;
-            background: rgba(255, 69, 58, 0.15) !important;
+            overflow-x: hidden;
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
         }
 
-        .badge-count {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: var(--danger);
-            color: white;
-            font-size: 12px;
+        /* ÜST ÇUBUK */
+        .app-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-glass);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .app-title-modern {
+            font-size: 16px;
             font-weight: 800;
-            width: 24px;
-            height: 24px;
+            color: #fff;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+        }
+        #syncStatus {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(48, 209, 88, 0.14);
+            color: #A7F3D0;
+            padding: 5px 10px;
+            border-radius: 999px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(48, 209, 88, 0.28);
+            white-space: nowrap;
+        }
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
             border-radius: 50%;
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
+
+        .logout-btn {
+            min-height: 38px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            white-space: nowrap;
+            outline: none;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+        .logout-btn:active { transform: scale(0.95); }
+
+        .container { padding: 14px 14px 36px 14px; }
+
+        /* CAM PANELLER */
+        .glass-panel {
+            background-color: var(--surface);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 22px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+            border: 1px solid var(--border-glass);
+            min-width: 0;
+        }
+
+        /* KURULUM EKRANI */
+        .setup-icon-amblem {
+            font-size: 46px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(255,69,58,0.4);
-            border: 2px solid #1e1e24;
+            width: 96px;
+            height: 96px;
+            border-radius: 28px;
+            background: var(--grad-primary);
+            box-shadow: 0 12px 26px rgba(10, 132, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            margin: 0 auto 20px auto;
+        }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 7px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        input, select {
+            width: 100%;
+            min-width: 0;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background-color: rgba(10, 14, 26, 0.7);
+            color: #FFFFFF;
+            font-size: 15px;
+            outline: none;
+            appearance: none;
+        }
+        select {
+            padding-right: 38px;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23EBEBF5%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px top 50%;
+            background-size: 12px auto;
+        }
+        option { background-color: #111827; color: #FFFFFF; font-size: 15px; }
+
+        .btn-vista {
+            width: 100%;
+            min-height: 50px;
+            padding: 13px 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--on-primary);
+            background: var(--grad-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            outline: none;
+            box-shadow: 0 6px 18px rgba(10, 132, 255, 0.38);
+            transition: transform 0.12s ease;
+            white-space: nowrap;
+        }
+        .btn-vista:active { transform: scale(0.97); }
+
+        /* ÜST HIZLI ERİŞİM KUTULARI (ÖDEVLER & DUYURULAR) */
+        .top-split-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .split-card {
+            background: var(--surface);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+            transition: transform 0.12s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 98px;
+            color: var(--text-main);
+        }
+        .split-card:active { transform: scale(0.96); }
+        .split-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .split-icon-hw { background: var(--grad-warning); color: #111827; }
+        .split-icon-ann { background: linear-gradient(135deg, #FF375F, #5E5CE6); }
+        .split-title { font-size: 14px; font-weight: 700; }
+        .split-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+        @keyframes pulse-box {
+            0% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.65); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 69, 58, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0); }
+        }
+        .split-card.has-alert {
+            animation: pulse-box 2s infinite;
+            border-color: rgba(255, 69, 58, 0.75) !important;
+            background: rgba(255, 69, 58, 0.16) !important;
+        }
+        .badge-count {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(255, 69, 58, 0.5);
+            border: 2px solid var(--bg-main);
         }
 
-        .app-header { background-color: rgba(28, 28, 30, 0.3); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 16px 20px; border-bottom: 0.5px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .header-text-group { display: flex; flex-direction: column; flex: 1; text-align: left; }
-        .app-title-modern { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.5px; line-height: 1.2; }
-        
-        #syncStatus { position: relative; font-size: 10px; font-weight: 600; background: rgba(255,255,255,0.1); color: #EBEBF5; padding: 4px 8px; border-radius: 100px; display:none; margin-top: 6px; width: fit-content; }
-        .live-indicator { display: inline-block; width: 8px; height: 8px; background-color: var(--success); border-radius: 50%; margin-right: 6px; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        /* ÖĞRENCİ PROFİL KARTI */
+        .student-hero-card {
+            background: linear-gradient(145deg, rgba(24, 30, 48, 0.85), rgba(15, 23, 42, 0.88));
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 20px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .avatar-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 22px;
+            background: var(--grad-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 10px 22px rgba(10, 132, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            letter-spacing: 0.5px;
+        }
+        .student-hero-name {
+            margin: 0;
+            font-size: clamp(20px, 5.5vw, 25px);
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        .student-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .meta-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(10, 132, 255, 0.16);
+            color: #93C5FD;
+            border: 1px solid rgba(10, 132, 255, 0.32);
+        }
+        .meta-pill-parent {
+            background: rgba(48, 209, 88, 0.14);
+            color: #86EFAC;
+            border-color: rgba(48, 209, 88, 0.28);
+        }
 
-        .logout-btn { position: relative; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--text-main); padding: 8px 12px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; outline: none; transition: all 0.2s;}
-        .logout-btn:active { background: rgba(255,255,255,0.25); transform: scale(0.95);}
+        /* KPI KARTLARI */
+        .dashboard-grid-modern {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stat-card-modern {
+            background: var(--surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 16px 14px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
+        }
+        .stat-label-modern {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .stat-value-modern {
+            font-size: clamp(28px, 8vw, 36px);
+            font-weight: 800;
+            margin: 6px 0 4px 0;
+            letter-spacing: -0.8px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.6s ease;
+        }
 
-        .container { padding: 16px; }
-        .glass-panel { background-color: var(--surface); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 24px; padding: 24px; margin-bottom: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15); }
-        .setup-icon-amblem { font-size: 54px; display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; border-radius: 30px; background: var(--ios-dark-gradient); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255,255,255,0.1); margin: 0 auto 24px auto; }
+        /* MATERYAL UYARI KARTI */
+        .material-alert-card {
+            background: rgba(255, 69, 58, 0.15);
+            border: 1px solid rgba(255, 69, 58, 0.4);
+            border-left: 4px solid var(--danger);
+            border-radius: 18px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #FECACA;
+        }
 
-        .form-group { margin-bottom: 16px; text-align: left; }
-        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted); text-transform: uppercase; }
-        
-        input, select { width: 100%; padding: 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); background-color: rgba(0,0,0,0.3); color: #FFFFFF; font-size: 16px; outline: none; appearance: none; }
-        select { background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23EBEBF5%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 16px top 50%; background-size: 12px auto; }
-        option { background-color: #1C1C1E; color: #FFFFFF; font-size: 16px; }
-        
-        .btn-vista { width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--on-primary); background-color: var(--primary); display: flex; justify-content: center; gap: 8px; outline: none; box-shadow: 0 4px 15px rgba(10, 132, 255, 0.4); transition: all 0.2s ease;}
-        
-        .dashboard-grid-modern { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px; }
-        .stat-card-modern { padding: 20px; border-radius: 20px; text-align: center; display: flex; flex-direction: column; justify-content: center; border: none; box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
-        .stat-avg { background: var(--ios-green-gradient); color: #FFF; }
-        .stat-pnt { background: var(--ios-blue-gradient); color: #FFF; }
-        .stat-label-modern { font-size: 13px; font-weight: 600; opacity: 0.9; text-transform: uppercase; margin-bottom: 4px; }
-        .stat-value-modern { font-size: 38px; font-weight: 800; margin: 4px 0 0 0; letter-spacing: -1px; }
+        /* KONTROL GEÇMİŞİ */
+        .section-heading {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin: 18px 0 12px 0;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-list-modern { display: flex; flex-direction: column; gap: 10px; }
+        .history-item-modern {
+            padding: 14px 15px;
+            border-radius: 16px;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-left-width: 4px;
+        }
+        .history-yapti { border-left-color: var(--success); background: rgba(48, 209, 88, 0.1); }
+        .history-eksik { border-left-color: var(--danger); background: rgba(255, 69, 58, 0.11); }
+        .history-yok { border-left-color: var(--warning); background: rgba(255, 159, 10, 0.11); }
+        .history-left-modern { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+        .history-date-modern { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .history-subject-modern { font-size: 14px; font-weight: 700; color: #fff; word-break: break-word; line-height: 1.38; }
+        .status-chip {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .chip-yapti { background: rgba(48, 209, 88, 0.22); color: #86EFAC; }
+        .chip-eksik { background: rgba(255, 69, 58, 0.22); color: #FCA5A5; }
+        .chip-yok { background: rgba(255, 159, 10, 0.22); color: #FDE68A; }
 
-        .glass-header { font-weight: 600; font-size: 15px; text-align: left; margin-bottom: 12px; margin-top: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;}
-        
-        .history-list-modern { display: flex; flex-direction: column; gap: 12px; }
-        .history-item-modern { padding: 18px; border-radius: 18px; text-align: left; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); }
-        .history-yapti { background: rgba(48, 209, 88, 0.25); border: 1px solid rgba(48, 209, 88, 0.4); }
-        .history-eksik { background: rgba(255, 69, 58, 0.25); border: 1px solid rgba(255, 69, 58, 0.4); }
-        .history-yok { background: rgba(255, 159, 10, 0.25); border: 1px solid rgba(255, 159, 10, 0.4); }
-        .history-left-modern { display: flex; flex-direction: column; gap: 6px; }
-        .history-date-modern { font-size: 12px; color: rgba(255,255,255,0.8); font-weight: 500; }
-        .history-subject-modern { font-size: 15px; font-weight: 600; color: #FFF; word-break: break-word; line-height: 1.4; }
-        .history-right-modern { font-size: 22px; display: flex; align-items: center; justify-content: center; min-width: 30px; }
+        /* ÖDEV & DUYURU KARTLARI (MODAL İÇİ) */
+        .assignment-box {
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+        .box-red { background: var(--grad-danger); color: #FFF; }
+        .box-yellow { background: var(--grad-warning); color: #111827; }
+        .box-announce { background: var(--grad-announce); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.15); }
+        .box-date { font-size: 12px; font-weight: 800; opacity: 0.9; display: flex; align-items: center; gap: 6px; }
+        .box-title { font-size: 15px; font-weight: 700; line-height: 1.4; word-break: break-word; margin-top: 8px; }
 
-        .assignment-box { padding: 18px; border-radius: 18px; position: relative; box-shadow: 0 8px 16px rgba(0,0,0,0.15); display: flex; flex-direction: column; text-align: left; margin-bottom: 12px;}
-        .box-red { background: linear-gradient(135deg, #FF453A, #FF375F); color: #FFF; }
-        .box-yellow { background: linear-gradient(135deg, #FFD60A, #FF9F0A); color: #000; }
-        .box-date { font-size: 12px; font-weight: 700; opacity: 0.8; display: flex; align-items: center; gap: 6px;}
-        .box-title { font-size: 15px; font-weight: 600; line-height: 1.3; opacity: 0.9; word-break: break-word; margin-top: 10px;}
-
-        /* MODAL (DETAY GÖSTERİCİ) */
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(15px); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            z-index: 60;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
         .modal-overlay.active { display: flex; }
-        .modal-content { background: #1c1c1e; border-radius: 24px 24px 0 0; width: 100%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.1); padding-bottom: env(safe-area-inset-bottom); }
-        .modal-header { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
-        .close-btn { background: rgba(255,255,255,0.1); border: none; font-size: 20px; color: #fff; cursor: pointer; width: 36px; height: 36px; border-radius: 18px; }
-        .modal-body { overflow-y: auto; padding: 20px 24px; flex: 1; }
+        .modal-content {
+            background: var(--surface-solid);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 540px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-glass);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .modal-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .close-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: none;
+            font-size: 22px;
+            color: #fff;
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            flex-shrink: 0;
+        }
+        .modal-body { overflow-y: auto; padding: 18px 20px; flex: 1; }
 
-        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 100; display: none; align-items: center; justify-content: center; flex-direction: column; }
-        .spinner { border: 4px solid rgba(255,255,255,0.1); width: 40px; height: 40px; border-radius: 50%; border-left-color: var(--primary); animation: spin 1s linear infinite; margin-bottom: 16px; }
+        /* YÜKLEME EKRANI */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 11, 20, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.12);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border-left-color: var(--primary);
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 14px;
+        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
     <div class="app-header">
-        <div class="header-text-group">
-            <span class="app-title-modern">Veli Bilgilendirme Sistemi</span>
-            <span id="syncStatus"></span>
+        <div class="header-left">
+            <span class="app-title-modern">Veli Bilgilendirme</span>
         </div>
-        <button id="logoutBtn" class="logout-btn" onclick="logoutParent(this)" style="display:none;">
-            <span style="font-size: 14px;">🔄</span> Yeniden Bağlan
-        </button>
+        <div class="header-right">
+            <span id="syncStatus"><span class="live-indicator"></span>Canlı</span>
+            <button id="logoutBtn" class="logout-btn" onclick="logoutParent(this)">🔄 Yeniden Bağlan</button>
+        </div>
     </div>
 
     <div id="loadingOverlay" class="loading-overlay">
         <div class="spinner"></div>
-        <div style="font-weight: 600; font-size: 16px;">Sisteme Kaydediliyor...</div>
+        <div style="font-weight: 700; font-size: 15px;">Sisteme Kaydediliyor...</div>
     </div>
 
     <div class="container">
+        <!-- EŞLEŞTİRME EKRANI -->
         <div id="screen-parent-setup" style="display:block;">
-            <div class="glass-panel" style="margin-top:20px;">
-                <div class="setup-icon-amblem">📲👤</div>
-                <h2 style="margin-top:0; font-size: 24px; letter-spacing:-0.5px;">Cihaz Eşleştirme</h2>
-                <p style="color:var(--text-muted); margin-bottom:30px; font-size:14px;">Öğrenciyi seçin ve kendi adınızı girin. Bu cihaz seçilen öğrenci için kilitlenecektir.</p>
-                
+            <div class="glass-panel" style="margin-top: 12px; text-align: center;">
+                <div class="setup-icon-amblem">👨‍👩‍👧</div>
+                <h2 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px;">Cihaz Eşleştirme</h2>
+                <p style="color: var(--text-muted); margin: 0 0 24px 0; font-size: 14px; line-height: 1.45;">
+                    Öğrenciyi seçin ve kendi adınızı girin. Bu cihaz seçilen öğrenci için eşleştirilecektir.
+                </p>
+
                 <div class="form-group">
                     <label>Sınıf Seçiniz</label>
                     <select id="parentSetupClass" onchange="loadParentSetupStudents()">
@@ -201,16 +584,21 @@
                 </div>
                 <div class="form-group">
                     <label>Öğrenci Seçiniz</label>
-                    <select id="parentSetupStudent" disabled><option value="" disabled selected>Önce sınıf seçin...</option></select>
+                    <select id="parentSetupStudent" disabled>
+                        <option value="" disabled selected>Önce sınıf seçin...</option>
+                    </select>
                 </div>
-                <div class="form-group" style="margin-top: 20px;">
+                <div class="form-group">
                     <label>Veli Adı ve Soyadı</label>
                     <input type="text" id="parentNameInput" placeholder="Örn: Murat Yılmaz">
                 </div>
-                <button class="btn-vista" onclick="saveParentSetup(this)" style="margin-top:24px;"><span style="font-size:18px;">🔗</span> Kaydet ve Bağlan</button>
+                <button class="btn-vista" onclick="saveParentSetup(this)" style="margin-top: 8px;">
+                    🔗 Kaydet ve Bağlan
+                </button>
             </div>
         </div>
 
+        <!-- VELİ PANELİ -->
         <div id="screen-parent-dashboard" style="display:none;">
             <div id="parentDashboardContainer"></div>
         </div>
@@ -220,17 +608,41 @@
     <div id="infoModal" class="modal-overlay" onclick="closeInfoModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
-                <h3 id="modalTitle" style="margin:0; font-size:18px; color:var(--primary);">Bilgilendirme</h3>
-                <button class="close-btn" onclick="document.getElementById('infoModal').classList.remove('active')">×</button>
+                <h3 id="modalTitle" style="margin:0; font-size:18px; font-weight:800; color:var(--text-main);">Bilgilendirme</h3>
+                <button class="close-btn" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Kapat">×</button>
             </div>
             <div id="modalBodyContent" class="modal-body"></div>
         </div>
     </div>
 
 <script>
+    function toArraySafe(val) {
+        if (!val) return [];
+        if (Array.isArray(val)) return val.filter(Boolean);
+        return Object.values(val).filter(Boolean);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    function getInitials(name) {
+        const clean = (name || '').includes(' - ') ? name.split(' - ')[1] : (name || '');
+        const parts = clean.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return 'Ö';
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getColorForRate(rate) {
+        return rate >= 80 ? 'var(--success)' : rate >= 50 ? 'var(--warning)' : 'var(--danger)';
+    }
+
     function showBtnMessage(btn, msg, type = 'error') {
-        if(!btn) return;
-        if(btn.dataset.animating === "true") return;
+        if (!btn) return;
+        if (btn.dataset.animating === "true") return;
         btn.dataset.animating = "true";
         const origHTML = btn.innerHTML;
         const origBg = btn.style.background;
@@ -246,56 +658,56 @@
 
     const classData = {
         "5 SEÇMELİ": [
-            "701 - DURU KURUBAL", "706 - YUSUF AKTÜRK", "795 - ELİF BELİNAY KARAGÖZ", 
-            "337 - ELİF CEYLİN SARI", "702 - GÖKÇE MERYEM KÖSE", "704 - ÖMER ASAF ÖZTÜRK", 
-            "703 - KUMSAL ERDÖNMEZ", "699 - ADASU ÇAKIR", "705 - ÖMER GEDİK", 
-            "708 - ERVA GÜRGÖL", "700 - ATLAS TOPCU", "658 - EREN BEKTAŞ", 
-            "745 - ÖZGÜR DENİZ KALKAN", "618 - AYDIN TUĞRA ÇİFTÇİ", "614 - ASRIN ATAKAN DEMİR", 
+            "701 - DURU KURUBAL", "706 - YUSUF AKTÜRK", "795 - ELİF BELİNAY KARAGÖZ",
+            "337 - ELİF CEYLİN SARI", "702 - GÖKÇE MERYEM KÖSE", "704 - ÖMER ASAF ÖZTÜRK",
+            "703 - KUMSAL ERDÖNMEZ", "699 - ADASU ÇAKIR", "705 - ÖMER GEDİK",
+            "708 - ERVA GÜRGÖL", "700 - ATLAS TOPCU", "658 - EREN BEKTAŞ",
+            "745 - ÖZGÜR DENİZ KALKAN", "618 - AYDIN TUĞRA ÇİFTÇİ", "614 - ASRIN ATAKAN DEMİR",
             "777 - ZEYNEP ÖZBEK", "649 - ELİF MİRA SOLAK", "603 - AFFAN ŞAKİR SÖNMEZ"
         ],
         "6 SEÇMELİ": [
-            "209 - SEVGİ ŞENER", "292 - ÖMER TOPRAK KURUBAL", "363 - HÜSEYİN KAYRA DEMİR", 
-            "428 - BUĞRA ÇINAR", "440 - EGE ÖZEL", "59 - AHSEN ECE ÖZBEK", 
-            "75 - ALMİRA AYDIN", "202 - HİLAL ERVA KURUBAL", "410 - ZEHRA KARABULUT", 
+            "209 - SEVGİ ŞENER", "292 - ÖMER TOPRAK KURUBAL", "363 - HÜSEYİN KAYRA DEMİR",
+            "428 - BUĞRA ÇINAR", "440 - EGE ÖZEL", "59 - AHSEN ECE ÖZBEK",
+            "75 - ALMİRA AYDIN", "202 - HİLAL ERVA KURUBAL", "410 - ZEHRA KARABULUT",
             "433 - DERİN SOMER", "414 - ASRIN KURŞUN"
         ],
         "7A": [
-            "2 - AHMET AYAZ ALTINTAŞ", "4 - AHMET DERE", "5 - ANIL ERGİN AKSOY", 
-            "11 - AYAZ NERGİZ", "14 - CAN KARAKAYA", "17 - ÇINAR YÜCE", 
-            "30 - DERİN EREN", "35 - DİLARA AYDIN", "48 - ELA NUR ÖZBEK", 
-            "62 - EZGİ ÖZENSES", "63 - NAS MAYA KURUBAL", "70 - RÜZGAR CAN", 
-            "73 - SALİHA UYSAL", "84 - SELEN ÖZDEMİR", "91 - UMUT BOZKURT", 
-            "93 - YİĞİT ER", "94 - YUSUF HAMZA ÖZBEK", "96 - ZEYNEP BALTA", 
-            "102 - ZEYNEP KALENDER", "107 - EKİN FIRAT KOÇ", "109 - SERİN ÜZEL", 
-            "125 - RÜZGAR İNAN ŞIK", "126 - NİSA YAĞMUR ÜLKER", "127 - ESLEM NİSA ALTINDAŞ", 
+            "2 - AHMET AYAZ ALTINTAŞ", "4 - AHMET DERE", "5 - ANIL ERGİN AKSOY",
+            "11 - AYAZ NERGİZ", "14 - CAN KARAKAYA", "17 - ÇINAR YÜCE",
+            "30 - DERİN EREN", "35 - DİLARA AYDIN", "48 - ELA NUR ÖZBEK",
+            "62 - EZGİ ÖZENSES", "63 - NAS MAYA KURUBAL", "70 - RÜZGAR CAN",
+            "73 - SALİHA UYSAL", "84 - SELEN ÖZDEMİR", "91 - UMUT BOZKURT",
+            "93 - YİĞİT ER", "94 - YUSUF HAMZA ÖZBEK", "96 - ZEYNEP BALTA",
+            "102 - ZEYNEP KALENDER", "107 - EKİN FIRAT KOÇ", "109 - SERİN ÜZEL",
+            "125 - RÜZGAR İNAN ŞIK", "126 - NİSA YAĞMUR ÜLKER", "127 - ESLEM NİSA ALTINDAŞ",
             "140 - ATA CAN ÖZDEMİR", "147 - SARE KARABULUT", "238 - ELİF BAHAR CEYLAN",
             "370 - SOLİN DENİZ KOÇİN", "389 - YUSUF URAS KILIÇ"
         ],
         "5E": [
-            "278 - MURAT YILDIZ", "505 - DENİZ YILMAZ", "604 - AHMET ASAF GÜNDÜZ", "613 - ASENA LEKESİZ", 
-            "623 - BELİNAY KAYA", "627 - BERAT ÖZTÜRK", "631 - BEYZA NUR İNALKAÇ", "640 - DİLGEŞ MED GÜCİN", 
-            "649 - ELİF MİRA SOLAK", "658 - EREN BEKTAŞ", "662 - ERVA TUNCAY", "664 - ESİLA ÖZCAN", 
-            "674 - EYMEN ÖZTÜRK", "696 - İDİL YILDIRIM", "700 - ATLAS TOPCU", "716 - MİRAÇ BERK ÖZTÜRK", 
-            "717 - MİRAÇ ÖZBEK", "729 - MUSTAFA ERAY HAYLA", "736 - NİYAZİ KERİM ALTUNYUVA", 
-            "744 - ÖMER MERT TARANDIR", "761 - UMUT AYAZ ADAK", "765 - YAĞIZ KAAN BAYHAN", 
+            "278 - MURAT YILDIZ", "505 - DENİZ YILMAZ", "604 - AHMET ASAF GÜNDÜZ", "613 - ASENA LEKESİZ",
+            "623 - BELİNAY KAYA", "627 - BERAT ÖZTÜRK", "631 - BEYZA NUR İNALKAÇ", "640 - DİLGEŞ MED GÜCİN",
+            "649 - ELİF MİRA SOLAK", "658 - EREN BEKTAŞ", "662 - ERVA TUNCAY", "664 - ESİLA ÖZCAN",
+            "674 - EYMEN ÖZTÜRK", "696 - İDİL YILDIRIM", "700 - ATLAS TOPCU", "716 - MİRAÇ BERK ÖZTÜRK",
+            "717 - MİRAÇ ÖZBEK", "729 - MUSTAFA ERAY HAYLA", "736 - NİYAZİ KERİM ALTUNYUVA",
+            "744 - ÖMER MERT TARANDIR", "761 - UMUT AYAZ ADAK", "765 - YAĞIZ KAAN BAYHAN",
             "766 - YAĞMUR BERİL ALPER", "784 - DERİN DOĞAN", "596 - ELİF CEYLİN SARI"
         ],
         "6B": [
-            "103 - BEKİRHAN VEZİROĞLU", "119 - BERFİN OCAK", "138 - ECE NUR MACİT", "195 - EYMEN AKYOL", "216 - HÜSEYİN METİN ÜNLÜ", 
-            "228 - MEHMET ALİ ACAR", "229 - MEHMET BORAN ŞENGÜL", "253 - UĞUR ERMİŞ", "282 - MÜNÜR ELDEMİR", "292 - ÖMER TOPRAK KURUBAL", 
-            "311 - ZEYNEP SENA İLÇİN", "343 - DORUK ATEŞ", "351 - FEYZA KURUÇAY", "363 - HÜSEYİN KAYRA DEMİR", "366 - ÇINAR GÜLSEREN", 
-            "367 - ELİF SARE KORKUT", "415 - ASYA GÖKMEN", "420 - BEGÜM GÜLDİKEN", "428 - BUĞRA ÇINAR", "430 - BÜŞRANUR KAPUCU", 
-            "452 - EMİR TALHA ZENGİN", "475 - MELİNAY PERÇİN", "485 - MUHAMMET YUNUS ÜNAL", "496 - RAMAZAN KAĞAN KAYA", "510 - ERŞAN ALİ YÜCEL", 
+            "103 - BEKİRHAN VEZİROĞLU", "119 - BERFİN OCAK", "138 - ECE NUR MACİT", "195 - EYMEN AKYOL", "216 - HÜSEYİN METİN ÜNLÜ",
+            "228 - MEHMET ALİ ACAR", "229 - MEHMET BORAN ŞENGÜL", "253 - UĞUR ERMİŞ", "282 - MÜNÜR ELDEMİR", "292 - ÖMER TOPRAK KURUBAL",
+            "311 - ZEYNEP SENA İLÇİN", "343 - DORUK ATEŞ", "351 - FEYZA KURUÇAY", "363 - HÜSEYİN KAYRA DEMİR", "366 - ÇINAR GÜLSEREN",
+            "367 - ELİF SARE KORKUT", "415 - ASYA GÖKMEN", "420 - BEGÜM GÜLDİKEN", "428 - BUĞRA ÇINAR", "430 - BÜŞRANUR KAPUCU",
+            "452 - EMİR TALHA ZENGİN", "475 - MELİNAY PERÇİN", "485 - MUHAMMET YUNUS ÜNAL", "496 - RAMAZAN KAĞAN KAYA", "510 - ERŞAN ALİ YÜCEL",
             "511 - MELİSA NUR KUTLU", "512 - EFE CAN SUKAN", "542 - ERVA ÖZTÜRK"
         ],
         "7SEÇMELİ": [
-            "2 - AHMET AYAZ ALTINTAŞ", "4 - AHMET DERE", "5 - ANIL ERGİN AKSOY", 
-            "11 - AYAZ NERGİZ", "14 - CAN KARAKAYA", "17 - ÇINAR YÜCE", 
-            "48 - ELA NUR ÖZBEK", "62 - EZGİ ÖZENSES", "63 - NAS MAYA KURUBAL", 
-            "70 - RÜZGAR CAN", "73 - SALİHA UYSAL", "84 - SELEN ÖZDEMİR", 
-            "91 - UMUT BOZKURT", "94 - YUSUF HAMZA ÖZBEK", "96 - ZEYNEP BALTA", 
-            "102 - ZEYNEP KALENDER", "107 - EKİN FIRAT KOÇ", "125 - RÜZGAR İNAN ŞIK", 
-            "126 - NİSA YAĞMUR ÜLKER", "127 - ESLEM NİSA ALTINDAŞ", "140 - ATA CAN ÖZDEMİR", 
+            "2 - AHMET AYAZ ALTINTAŞ", "4 - AHMET DERE", "5 - ANIL ERGİN AKSOY",
+            "11 - AYAZ NERGİZ", "14 - CAN KARAKAYA", "17 - ÇINAR YÜCE",
+            "48 - ELA NUR ÖZBEK", "62 - EZGİ ÖZENSES", "63 - NAS MAYA KURUBAL",
+            "70 - RÜZGAR CAN", "73 - SALİHA UYSAL", "84 - SELEN ÖZDEMİR",
+            "91 - UMUT BOZKURT", "94 - YUSUF HAMZA ÖZBEK", "96 - ZEYNEP BALTA",
+            "102 - ZEYNEP KALENDER", "107 - EKİN FIRAT KOÇ", "125 - RÜZGAR İNAN ŞIK",
+            "126 - NİSA YAĞMUR ÜLKER", "127 - ESLEM NİSA ALTINDAŞ", "140 - ATA CAN ÖZDEMİR",
             "147 - SARE KARABULUT", "238 - ELİF BAHAR CEYLAN", "370 - SOLİN DENİZ KOÇİN"
         ]
     };
@@ -314,29 +726,31 @@
     const db = firebase.database();
     const dbRef = db.ref('odevData_2026');
 
-    let savedHistories = []; 
+    let savedHistories = [];
     let pendingAssignments = [];
-    let participationScores = {}; 
+    let participationScores = {};
     let announcements = [];
+    let syncStarted = false;
 
     function linkYakalayici(metin) {
         if (!metin) return "";
-        var urlRegex = /(https?:\/\/[^\s]+)/g;
-        return metin.replace(urlRegex, function(url) {
-            return '<br><a href="' + url + '" target="_blank" style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: rgba(0,0,0,0.3); color: white; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; border: 1px solid rgba(255,255,255,0.2);" onclick="event.stopPropagation();">Git 🔗</a>';
+        const safe = escapeHtml(metin);
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        return safe.replace(urlRegex, function(url) {
+            return '<br><a href="' + url + '" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,0,0,0.34); color:white; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700; border:1px solid rgba(255,255,255,0.25);" onclick="event.stopPropagation();">Bağlantıyı Aç 🔗</a>';
         });
     }
 
     function calculateStreak(className, studentName) {
         let streak = 0;
-        for(let i=0; i<savedHistories.length; i++) {
+        for (let i = 0; i < savedHistories.length; i++) {
             let r = savedHistories[i];
-            if(r.className === className) {
+            if (r.className === className) {
                 let asgn = r.assignment || "";
-                if(!asgn.includes('EKSİK') && !asgn.includes('MATERYAL')) {
-                    let s = r.details.find(x => x.name === studentName);
-                    if(s && !s.isAbsent) {
-                        if(s.isDone) streak++; else break;
+                if (!asgn.includes('EKSİK') && !asgn.includes('MATERYAL')) {
+                    let s = toArraySafe(r.details).find(x => x.name === studentName);
+                    if (s && !s.isAbsent) {
+                        if (s.isDone) streak++; else break;
                     }
                 }
             }
@@ -345,10 +759,10 @@
     }
 
     function getVeliStreakBadge(streak) {
-        if (streak >= 20) return `<div style="font-size:14px; font-weight:700; color:#FFD700; margin-top:8px; background:rgba(255, 215, 0, 0.15); display:inline-block; padding:6px 12px; border-radius:100px; border: 1px solid rgba(255,215,0,0.3);">👑 ${streak} Efsanevi Seri!</div>`;
-        if (streak >= 10) return `<div style="font-size:14px; font-weight:700; color:#00E5FF; margin-top:8px; background:rgba(0, 229, 255, 0.15); display:inline-block; padding:6px 12px; border-radius:100px; border: 1px solid rgba(0,229,255,0.3);">💎 ${streak} Elmas Seri!</div>`;
-        if (streak >= 5) return `<div style="font-size:14px; font-weight:700; color:#FFEA00; margin-top:8px; background:rgba(255, 234, 0, 0.15); display:inline-block; padding:6px 12px; border-radius:100px; border: 1px solid rgba(255,234,0,0.3);">⭐ ${streak} Yıldız Seri!</div>`;
-        if (streak >= 3) return `<div style="font-size:14px; font-weight:700; color:var(--warning); margin-top:8px; background:rgba(255, 159, 10, 0.15); display:inline-block; padding:6px 12px; border-radius:100px; border: 1px solid rgba(255,159,10,0.3);">🔥 ${streak} Ödevlik Seri!</div>`;
+        if (streak >= 20) return `<div style="font-size:13px; font-weight:800; color:#FFD700; margin-top:12px; background:rgba(255,215,0,0.16); display:inline-block; padding:6px 14px; border-radius:999px; border:1px solid rgba(255,215,0,0.35);">👑 ${streak} Ödevlik Efsanevi Seri!</div>`;
+        if (streak >= 10) return `<div style="font-size:13px; font-weight:800; color:#38BDF8; margin-top:12px; background:rgba(56,189,248,0.16); display:inline-block; padding:6px 14px; border-radius:999px; border:1px solid rgba(56,189,248,0.35);">💎 ${streak} Ödevlik Elmas Seri!</div>`;
+        if (streak >= 5) return `<div style="font-size:13px; font-weight:800; color:#FDE047; margin-top:12px; background:rgba(253,224,71,0.16); display:inline-block; padding:6px 14px; border-radius:999px; border:1px solid rgba(253,224,71,0.35);">⭐ ${streak} Ödevlik Yıldız Seri!</div>`;
+        if (streak >= 3) return `<div style="font-size:13px; font-weight:800; color:var(--warning); margin-top:12px; background:rgba(255,159,10,0.16); display:inline-block; padding:6px 14px; border-radius:999px; border:1px solid rgba(255,159,10,0.35);">🔥 ${streak} Ödevlik Seri!</div>`;
         return '';
     }
 
@@ -356,23 +770,21 @@
 
     function checkParentStatus() {
         let pData = localStorage.getItem('parentStudent');
-        if (pData) { 
-            pData = JSON.parse(pData);
-            document.getElementById('screen-parent-setup').style.display = 'none'; 
-            document.getElementById('screen-parent-dashboard').style.display = 'block'; 
-            document.getElementById('logoutBtn').style.display = 'flex';
-            startSync(); 
-        } 
-        else { 
-            document.getElementById('screen-parent-setup').style.display = 'block'; 
-            document.getElementById('screen-parent-dashboard').style.display = 'none'; 
+        if (pData) {
+            document.getElementById('screen-parent-setup').style.display = 'none';
+            document.getElementById('screen-parent-dashboard').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'inline-flex';
+            startSync();
+        } else {
+            document.getElementById('screen-parent-setup').style.display = 'block';
+            document.getElementById('screen-parent-dashboard').style.display = 'none';
             document.getElementById('syncStatus').style.display = 'none';
             document.getElementById('logoutBtn').style.display = 'none';
         }
     }
 
     function logoutParent(btn) {
-        if(btn.dataset.confirming === "true") {
+        if (btn.dataset.confirming === "true") {
             localStorage.removeItem('parentStudent');
             location.reload();
         } else {
@@ -380,75 +792,93 @@
             btn.dataset.confirming = "true";
             btn.innerHTML = "❓ Emin misiniz?";
             btn.style.background = 'var(--warning)';
-            btn.style.color = '#fff';
+            btn.style.color = '#111827';
             setTimeout(() => {
-                if(btn.dataset.confirming === "true") {
+                if (btn.dataset.confirming === "true") {
                     btn.dataset.confirming = "false";
                     btn.innerHTML = btn.dataset.originalHtml;
                     btn.style.background = '';
+                    btn.style.color = '';
                 }
             }, 3000);
         }
     }
 
     function loadParentSetupStudents() {
-        const cls = document.getElementById('parentSetupClass').value; 
-        const stuSelect = document.getElementById('parentSetupStudent'); 
+        const cls = document.getElementById('parentSetupClass').value;
+        const stuSelect = document.getElementById('parentSetupStudent');
         stuSelect.innerHTML = '<option value="" disabled selected>Öğrenci Seçiniz...</option>';
-        if(cls && classData[cls]) { 
-            classData[cls].forEach(s => { 
-                const opt = document.createElement('option'); 
-                opt.value = s; opt.innerHTML = s; stuSelect.appendChild(opt); 
-            }); 
+        if (cls && classData[cls]) {
+            classData[cls].forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                stuSelect.appendChild(opt);
+            });
             stuSelect.disabled = false;
-            stuSelect.removeAttribute('disabled'); 
+            stuSelect.removeAttribute('disabled');
         } else {
             stuSelect.disabled = true;
             stuSelect.setAttribute('disabled', 'disabled');
         }
     }
-    
+
     function saveParentSetup(btn) {
-        const cls = document.getElementById('parentSetupClass').value; 
+        const cls = document.getElementById('parentSetupClass').value;
         const stu = document.getElementById('parentSetupStudent').value;
         const pName = document.getElementById('parentNameInput').value.trim();
 
-        if(!cls || !stu) return showBtnMessage(btn, "⚠️ Sınıf/Öğrenci Seçin");
-        if(!pName) return showBtnMessage(btn, "⚠️ Veli Adı Girin");
+        if (!cls || !stu) return showBtnMessage(btn, "⚠️ Sınıf/Öğrenci Seçin");
+        if (!pName) return showBtnMessage(btn, "⚠️ Veli Adı Girin");
 
         document.getElementById('loadingOverlay').style.display = 'flex';
         db.ref('odevData_2026/parentConnections').once('value').then((snapshot) => {
-            let connections = snapshot.val() || [];
+            let connections = toArraySafe(snapshot.val());
             let exists = connections.find(c => c.className === cls && c.studentName === stu && c.parentName === pName);
             if (!exists) {
-                connections.push({className: cls, studentName: stu, parentName: pName, date: new Date().toLocaleDateString('tr-TR')});
+                connections.push({ className: cls, studentName: stu, parentName: pName, date: new Date().toLocaleDateString('tr-TR') });
                 db.ref('odevData_2026/parentConnections').set(connections);
             }
-            setTimeout(function() { 
+            setTimeout(function() {
                 document.getElementById('loadingOverlay').style.display = 'none';
-                localStorage.setItem('parentStudent', JSON.stringify({className: cls, studentName: stu, parentName: pName})); 
+                localStorage.setItem('parentStudent', JSON.stringify({ className: cls, studentName: stu, parentName: pName }));
                 checkParentStatus();
-            }, 1000);
-        }).catch(err => {
+            }, 900);
+        }).catch(() => {
             showBtnMessage(btn, "❌ Bağlantı Hatası");
             document.getElementById('loadingOverlay').style.display = 'none';
         });
     }
 
-    function startSync() { 
-        document.getElementById('syncStatus').style.display = 'inline-block';
-        document.getElementById('syncStatus').innerHTML = '<span class="live-indicator"></span>'; 
+    function startSync() {
+        if (syncStarted) {
+            renderParentDashboard();
+            return;
+        }
+        syncStarted = true;
+        const statusEl = document.getElementById('syncStatus');
+        statusEl.style.display = 'inline-flex';
+        statusEl.innerHTML = '<span class="live-indicator"></span>Canlı';
+
         dbRef.on('value', (snapshot) => {
             if (snapshot.exists()) {
                 var data = snapshot.val();
-                savedHistories = data.history || []; 
-                pendingAssignments = data.pending || []; 
-                participationScores = data.scores || {}; 
-                announcements = data.announcements || [];
+                savedHistories = toArraySafe(data.history).map(h => ({ ...h, details: toArraySafe(h.details) }));
+                pendingAssignments = toArraySafe(data.pending);
+                participationScores = data.scores || {};
+                announcements = toArraySafe(data.announcements);
                 if (document.getElementById('screen-parent-dashboard').style.display === 'block') {
-                    renderParentDashboard(); 
+                    renderParentDashboard();
                 }
             }
+        });
+    }
+
+    function getClassAnnouncements(className) {
+        return announcements.filter(a => {
+            const targets = toArraySafe(a.targetClasses);
+            if (targets.length > 0) return targets.includes(className) || targets.includes('TÜMÜ');
+            return a.className === className || a.className === 'TÜMÜ';
         });
     }
 
@@ -459,159 +889,209 @@
         const titleEl = document.getElementById('modalTitle');
         const bodyEl = document.getElementById('modalBodyContent');
 
-        // Okundu zamanını anlık mühürle
         localStorage.setItem('lastRead_' + type, Date.now());
 
-        // Tıklandığı an ekrandaki rozeti ve yanıp sönmeyi anında yok et
         const cardEl = document.getElementById(type === 'homework' ? 'hwCardBox' : 'annCardBox');
-        if(cardEl) {
+        if (cardEl) {
             cardEl.classList.remove('has-alert');
             const badge = cardEl.querySelector('.badge-count');
-            if(badge) badge.remove();
+            if (badge) badge.remove();
         }
 
         if (type === 'homework') {
             titleEl.innerText = "📌 Yaklaşan Ödevler";
-            const now = new Date(); const todayStr = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
-            let html = ""; let count = 0;
-            pendingAssignments.forEach(p => {
-                if (p.className === className) {
-                    count++;
-                    let isTodayOrPast = p.dueDate <= todayStr;
-                    let boxClass = isTodayOrPast ? 'box-red' : 'box-yellow';
-                    let dParts = p.dueDate.split('-'); let displayDate = `${dParts[2]}.${dParts[1]}.${dParts[0]}`;
-                    html += `<div class="assignment-box ${boxClass}" style="margin-bottom:12px;">
-                        <div class="box-date"><span>📅 Teslim: ${displayDate}</span></div>
-                        <div class="box-title">${linkYakalayici(p.assignment)}</div>
-                    </div>`;
-                }
-            });
-            bodyEl.innerHTML = count > 0 ? html : '<div style="text-align:center; color:var(--text-muted); padding:20px;">Bekleyen ödev bulunmuyor.</div>';
+            const now = new Date();
+            const todayStr = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
+            const myPending = pendingAssignments
+                .filter(p => p.className === className)
+                .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+            let html = myPending.map(p => {
+                let isTodayOrPast = p.dueDate <= todayStr;
+                let boxClass = isTodayOrPast ? 'box-red' : 'box-yellow';
+                let icon = isTodayOrPast ? '🚨' : '⏳';
+                let dParts = (p.dueDate || '').split('-');
+                let displayDate = dParts.length === 3 ? `${dParts[2]}.${dParts[1]}.${dParts[0]}` : p.dueDate;
+                return `<div class="assignment-box ${boxClass}">
+                    <div class="box-date"><span>${icon} Teslim: ${escapeHtml(displayDate)}</span></div>
+                    <div class="box-title">${linkYakalayici(p.assignment)}</div>
+                </div>`;
+            }).join('');
+
+            bodyEl.innerHTML = myPending.length > 0
+                ? html
+                : '<div style="text-align:center; color:var(--text-muted); padding:28px 12px;">Bekleyen ödev bulunmuyor.</div>';
         } else if (type === 'announcements') {
             titleEl.innerText = "📢 Tüm Duyurular";
-            let myAnns = announcements.filter(a => {
-                if(a.targetClasses) return a.targetClasses.includes(className) || a.targetClasses.includes('TÜMÜ');
-                return a.className === className || a.className === 'TÜMÜ';
-            }).reverse();
+            let myAnns = getClassAnnouncements(className).slice().reverse();
 
-            let html = "";
-            myAnns.forEach(a => {
-                html += `<div style="background:rgba(94, 92, 230, 0.2); border:1px solid rgba(94, 92, 230, 0.4); border-radius:16px; padding:16px; margin-bottom:12px;">
-                    <div style="font-size:12px; color:rgba(255,255,255,0.6); margin-bottom:6px;">🕒 ${a.date}</div>
-                    <div style="font-size:15px; font-weight:600; line-height:1.4;">${linkYakalayici(a.message)}</div>
-                </div>`;
-            });
-            bodyEl.innerHTML = myAnns.length > 0 ? html : '<div style="text-align:center; color:var(--text-muted); padding:20px;">Geçmiş duyuru bulunmuyor.</div>';
+            let html = myAnns.map(a => `
+                <div class="assignment-box box-announce">
+                    <div class="box-date"><span>🕒 ${escapeHtml(a.date)}</span></div>
+                    <div class="box-title">${linkYakalayici(a.message)}</div>
+                </div>`).join('');
+
+            bodyEl.innerHTML = myAnns.length > 0
+                ? html
+                : '<div style="text-align:center; color:var(--text-muted); padding:28px 12px;">Geçmiş duyuru bulunmuyor.</div>';
         }
 
         modal.classList.add('active');
     }
 
     function closeInfoModal(e) {
-        if(e.target.id === 'infoModal') {
+        if (e.target.id === 'infoModal') {
             document.getElementById('infoModal').classList.remove('active');
         }
     }
 
     function renderParentDashboard() {
-        let pData = localStorage.getItem('parentStudent'); if(!pData) return; pData = JSON.parse(pData);
-        const className = pData.className; const studentName = pData.studentName; const container = document.getElementById('parentDashboardContainer');
-        
-        let html = ''; let total = 0; let doneCount = 0; let matIssues = 0;
+        let pDataRaw = localStorage.getItem('parentStudent');
+        if (!pDataRaw) return;
+        const pData = JSON.parse(pDataRaw);
+        const className = pData.className;
+        const studentName = pData.studentName;
+        const parentName = pData.parentName || '';
+        const container = document.getElementById('parentDashboardContainer');
 
-        for(let i=0; i<savedHistories.length; i++) {
-            const record = savedHistories[i];
-            if(record.className === className) {
-                let studentDetail = record.details.find(s => s.name === studentName);
+        let html = '';
+        let total = 0;
+        let doneCount = 0;
+        let matIssues = 0;
+
+        savedHistories.forEach(record => {
+            if (record.className === className) {
+                let studentDetail = toArraySafe(record.details).find(s => s.name === studentName);
                 if (studentDetail) {
                     let asgRaw = record.assignment || "";
                     let isMaterial = asgRaw.includes("EKSİK") || asgRaw.includes("MATERYAL");
-                    let asg = linkYakalayici(asgRaw); 
-                    
-                    if(!isMaterial) { 
-                        if(!studentDetail.isAbsent) { total++; if (studentDetail.isDone) doneCount++; }
-                    } else if (!studentDetail.isDone) { matIssues++; }
-                    
-                    let bgClass = ""; let icon = ""; let lbl = "";
-                    if (isMaterial && !studentDetail.isDone) {
-                        bgClass = "history-eksik"; icon = "❌";
-                    } else if (!isMaterial) {
-                        if (studentDetail.isAbsent) { bgClass = "history-yok"; icon = "➖"; lbl = " <span style='font-size:12px; opacity:0.9;'>(Devamsız)</span>"; } 
-                        else if (studentDetail.isDone) { bgClass = "history-yapti"; icon = "✅"; } 
-                        else { bgClass = "history-eksik"; icon = "❌"; }
+                    let asg = linkYakalayici(asgRaw);
+
+                    if (!isMaterial) {
+                        if (!studentDetail.isAbsent) {
+                            total++;
+                            if (studentDetail.isDone) doneCount++;
+                        }
+                    } else if (!studentDetail.isDone) {
+                        matIssues++;
                     }
 
-                    if(bgClass !== "") {
-                        html += `<div class='history-item-modern ${bgClass}'>
-                            <div class='history-left-modern'>
-                                <div class='history-date-modern'>${record.date}</div>
-                                <div class='history-subject-modern'>${asg}${lbl}</div>
+                    let bgClass = "";
+                    let chipClass = "";
+                    let chipText = "";
+
+                    if (isMaterial && !studentDetail.isDone) {
+                        bgClass = "history-eksik";
+                        chipClass = "chip-eksik";
+                        chipText = "✖ Eksik";
+                    } else if (!isMaterial) {
+                        if (studentDetail.isAbsent) {
+                            bgClass = "history-yok";
+                            chipClass = "chip-yok";
+                            chipText = "➖ Devamsız";
+                        } else if (studentDetail.isDone) {
+                            bgClass = "history-yapti";
+                            chipClass = "chip-yapti";
+                            chipText = "✔ Yaptı";
+                        } else {
+                            bgClass = "history-eksik";
+                            chipClass = "chip-eksik";
+                            chipText = "✖ Eksik";
+                        }
+                    }
+
+                    if (bgClass !== "") {
+                        html += `<div class="history-item-modern ${bgClass}">
+                            <div class="history-left-modern">
+                                <div class="history-date-modern">📅 ${escapeHtml(record.date)}</div>
+                                <div class="history-subject-modern">${asg}</div>
                             </div>
-                            <div class='history-right-modern'>${icon}</div>
+                            <span class="status-chip ${chipClass}">${chipText}</span>
                         </div>`;
                     }
                 }
             }
-        }
-
-        let pendingCount = pendingAssignments.filter(p => p.className === className).length;
-        let myAnns = announcements.filter(a => {
-            if(a.targetClasses) return a.targetClasses.includes(className) || a.targetClasses.includes('TÜMÜ');
-            return a.className === className || a.className === 'TÜMÜ';
         });
 
-        let lastReadHw = parseInt(localStorage.getItem('lastRead_homework') || '0');
-        let lastReadAnn = parseInt(localStorage.getItem('lastRead_announcements') || '0');
+        let myPending = pendingAssignments.filter(p => p.className === className);
+        let pendingCount = myPending.length;
+        let myAnns = getClassAnnouncements(className);
 
-        let hasNewHw = pendingCount > 0 && (pendingAssignments.some(p => p.className === className && p.id > lastReadHw) || lastReadHw === 0);
-        let hasNewAnn = myAnns.length > 0 && (myAnns.some(a => a.id > lastReadAnn) || lastReadAnn === 0);
+        let lastReadHw = parseInt(localStorage.getItem('lastRead_homework') || '0', 10);
+        let lastReadAnn = parseInt(localStorage.getItem('lastRead_announcements') || '0', 10);
 
-        let hwAlertClass = hasNewHw ? 'has-alert' : '';
-        let annAlertClass = hasNewAnn ? 'has-alert' : '';
+        let hasNewHw = pendingCount > 0 && (myPending.some(p => Number(p.id || 0) > lastReadHw) || lastReadHw === 0);
+        let hasNewAnn = myAnns.length > 0 && (myAnns.some(a => Number(a.id || 0) > lastReadAnn) || lastReadAnn === 0);
 
         let topSplitBoxes = `
         <div class="top-split-grid">
-            <div id="hwCardBox" class="split-card ${hwAlertClass}" onclick="openVeliModal('homework')">
-                ${hasNewHw && pendingCount > 0 ? `<div class="badge-count">${pendingCount}</div>` : ''}
-                <div style="font-size:24px; margin-bottom:4px;">📌</div>
-                <div style="font-size:14px; font-weight:700;">Ödevler</div>
+            <button id="hwCardBox" class="split-card ${hasNewHw ? 'has-alert' : ''}" onclick="openVeliModal('homework')">
+                ${hasNewHw ? `<div class="badge-count">${pendingCount}</div>` : ''}
+                <div class="split-icon split-icon-hw">📌</div>
+                <div class="split-title">Yaklaşan Ödevler</div>
+                <div class="split-sub">${pendingCount > 0 ? pendingCount + ' aktif ödev' : 'Bekleyen yok'}</div>
+            </button>
+            <button id="annCardBox" class="split-card ${hasNewAnn ? 'has-alert' : ''}" onclick="openVeliModal('announcements')">
+                ${hasNewAnn ? `<div class="badge-count">${myAnns.length}</div>` : ''}
+                <div class="split-icon split-icon-ann">📢</div>
+                <div class="split-title">Duyurular</div>
+                <div class="split-sub">${myAnns.length > 0 ? myAnns.length + ' duyuru' : 'Duyuru yok'}</div>
+            </button>
+        </div>`;
+
+        const cleanName = studentName.includes(' - ') ? studentName.split(' - ')[1] : studentName;
+        const initials = getInitials(studentName);
+        let streak = calculateStreak(className, studentName);
+        let streakBadge = getVeliStreakBadge(streak);
+        let pScore = (participationScores[className] && participationScores[className][studentName]) ? participationScores[className][studentName] : 0;
+
+        let heroHtml = `
+        <div class="student-hero-card">
+            <div class="avatar-circle">${escapeHtml(initials)}</div>
+            <h2 class="student-hero-name">${escapeHtml(cleanName)}</h2>
+            <div class="student-meta-row">
+                <span class="meta-pill">${escapeHtml(className)} Sınıfı</span>
+                ${parentName ? `<span class="meta-pill meta-pill-parent">👨‍👩‍👧 ${escapeHtml(parentName)}</span>` : ''}
             </div>
-            <div id="annCardBox" class="split-card ${annAlertClass}" onclick="openVeliModal('announcements')">
-                ${hasNewAnn && myAnns.length > 0 ? `<div class="badge-count">${myAnns.length}</div>` : ''}
-                <div style="font-size:24px; margin-bottom:4px;">📢</div>
-                <div style="font-size:14px; font-weight:700;">Duyurular</div>
+            ${streakBadge}
+        </div>`;
+
+        if (total === 0 && pendingCount === 0 && matIssues === 0 && pScore === 0) {
+            container.innerHTML = `${topSplitBoxes}${heroHtml}
+                <div class="glass-panel" style="text-align:center; color:var(--text-muted); padding:34px 18px;">
+                    Öğrenciye ait henüz kontrol kaydı bulunmuyor.
+                </div>`;
+            return;
+        }
+
+        const rate = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+        const rateCol = getColorForRate(rate);
+
+        let statsHtml = `
+        <div class="dashboard-grid-modern">
+            <div class="stat-card-modern" style="border-left: 4px solid ${rateCol};">
+                <div class="stat-label-modern">Ödev Oranı</div>
+                <div class="stat-value-modern" style="color:${rateCol};">%${rate}</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${rate}%; background:${rateCol};"></div></div>
+            </div>
+            <div class="stat-card-modern" style="border-left: 4px solid var(--info);">
+                <div class="stat-label-modern">Katılım Puanı</div>
+                <div class="stat-value-modern" style="color:var(--info);">${pScore > 0 ? '+' + pScore : pScore}</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:600; margin-top:2px;">Ders İçi Katılım</div>
             </div>
         </div>`;
 
-        const cleanName = studentName.split(' - ').length > 1 ? studentName.split(' - ')[1] : studentName;
-        let streak = calculateStreak(className, studentName);
-        let streakIcon = getVeliStreakBadge(streak);
-        let pScore = (participationScores[className] && participationScores[className][studentName]) ? participationScores[className][studentName] : 0;
+        let matWarning = matIssues > 0
+            ? `<div class="material-alert-card"><span style="font-size:20px;">⚠️</span><span>DİKKAT: ${matIssues} Adet Materyal Eksiği Kaydedildi</span></div>`
+            : "";
 
-        if (total === 0 && pendingCount === 0 && matIssues === 0 && pScore === 0) { 
-            container.innerHTML = `${topSplitBoxes}<div style="text-align:center; margin-bottom:20px; padding-top:20px;"><div style="font-size:64px; margin-bottom:10px;">👤</div><h2 style="margin:0; font-size:26px;">${cleanName}</h2><p style="color:var(--primary); margin:6px 0 0 0; font-size:15px; font-weight:600;">${className} Sınıfı</p></div><div class="glass-panel" style="text-align: center; color: var(--text-muted); padding: 40px 20px;">Öğrenciye ait henüz kayıt bulunmuyor.</div>`; 
-        } else {
-            const rate = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-            let matWarning = matIssues > 0 ? `<div class="glass-panel" style="border:1px solid rgba(255, 69, 58, 0.4); background:rgba(255, 69, 58, 0.15);"><h3 style="margin:0; color: #FFF; font-size:15px;">⚠️ DİKKAT: ${matIssues} Adet Materyal Eksiği Var!</h3></div>` : "";
-            
-            let statsHtml = `
-            <div class="dashboard-grid-modern">
-                <div class='stat-card-modern stat-avg'><div class='stat-label-modern'>Ödev Oranı</div><div class='stat-value-modern'>%${rate}</div></div>
-                <div class='stat-card-modern stat-pnt'><div class='stat-label-modern'>Katılım Puanı</div><div class='stat-value-modern'>${pScore > 0 ? '+'+pScore : pScore}</div></div>
-            </div>`;
-
-            container.innerHTML = `${topSplitBoxes}
-            <div style="text-align:center; margin-bottom:24px; padding-top:10px;">
-                <div style="font-size:64px; margin-bottom:10px; filter: drop-shadow(0px 10px 10px rgba(0,0,0,0.3));">👤</div>
-                <h2 style="margin:0; color:var(--text-main); font-size:28px; letter-spacing:-0.5px;">${cleanName}</h2>
-                <p style="color:rgba(255,255,255,0.7); margin:6px 0 0 0; font-size:15px; font-weight:500;">${className} Sınıfı Raporu</p>
-                ${streakIcon}
-            </div>
+        container.innerHTML = `
+            ${topSplitBoxes}
+            ${heroHtml}
             ${statsHtml}
             ${matWarning}
-            <div class='glass-header'>✅ Kontrol Geçmişi</div>
-            <div class="history-list-modern">${html}</div>`;
-        }
+            <div class="section-heading"><span>📝 Kontrol Geçmişi</span><span style="font-size:12px; color:var(--text-muted);">${total} Ödev</span></div>
+            <div class="history-list-modern">${html || '<div class="glass-panel" style="text-align:center; color:var(--text-muted); padding:24px;">Henüz geçmiş kaydı yok.</div>'}</div>`;
     }
 </script>
 </body>
